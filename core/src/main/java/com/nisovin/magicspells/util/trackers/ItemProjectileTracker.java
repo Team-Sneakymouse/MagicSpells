@@ -249,6 +249,10 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 	}
 
 	public void stop(boolean removeTracker) {
+		// The remove-delay task and the landing task can still fire after the projectile ended.
+		if (stopped)
+			return;
+		stopped = true;
 		if (spell != null) {
 			if (entity != null)
 				spell.playEffects(EffectPosition.DELAYED, entity.getLocation(), data);
@@ -258,7 +262,6 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 		if (entity != null)
 			entity.remove();
 		MagicSpells.cancelTask(taskId);
-		stopped = true;
 	}
 
 	public Entity getCaster() {
