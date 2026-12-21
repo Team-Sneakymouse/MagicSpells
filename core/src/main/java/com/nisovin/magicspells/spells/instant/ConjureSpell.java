@@ -383,9 +383,11 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 						preferredItem = inv.getItem(preferredSlotVal);
 					}
 
-					if (useOffhand)
-						player.getEquipment().setItemInOffHand(placeItem);
-					else if (requiredSlotVal >= 0) {
+					if (useOffhand && InventoryUtil.isNothing(inv.getItemInOffHand())) {
+						inv.setItemInOffHand(placeItem);
+						added = true;
+						updateInv = true;
+					} else if (requiredSlotVal >= 0) {
 						ItemStack old = inv.getItem(requiredSlotVal);
 						if (old != null && Util.isSimilarNoFlags(placeItem, old))
 							placeItem.setAmount(placeItem.getAmount() + old.getAmount());
