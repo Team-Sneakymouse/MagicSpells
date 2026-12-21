@@ -11,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Registry;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,7 +66,7 @@ class MenuSpellInventoryTest {
     @BeforeEach
     void setup() throws Exception {
         spell = mock(MenuSpell.class, call -> switch (call.getMethod().getName()) {
-            case "onInvClick", "applyOptionsToInventory" -> call.callRealMethod();
+            case "onInvClick", "onInvDrag", "applyOptionsToInventory" -> call.callRealMethod();
             default -> RETURNS_DEFAULTS.answer(call);
         });
         player = mock(Player.class);
@@ -74,7 +75,6 @@ class MenuSpellInventoryTest {
         when(top.getSize()).thenReturn(54);
         createdView = mock(InventoryView.class);
         when(createdView.getTopInventory()).thenReturn(top);
-        createdTypes.clear();
         set(spell, "internalName", "menu");
         set(spell, "title", "Visible title");
         set(spell, "autoArrange", constant(false));
@@ -82,6 +82,8 @@ class MenuSpellInventoryTest {
         set(spell, "requireLocationTarget", constant(false));
         set(spell, "options", Map.of());
         set(spell, "menuData", new HashMap<>());
+        createMenuView(spell, player);
+        createdTypes.clear();
     }
 
     @Test
@@ -136,9 +138,7 @@ class MenuSpellInventoryTest {
 
     @Test
     void updaterDoesNotReadOrWriteMenuContents() throws Exception {
-        var create = MenuSpell.class.getDeclaredMethod("createMenuView", Player.class, int.class);
-        create.setAccessible(true);
-        create.invoke(spell, player, 54);
+        createMenuView(spell, player);
         clearInvocations(top);
         java.util.function.Predicate<Inventory> menuSkip = MenuSpell::isMenuInventory;
         SneakyItemsHooks.registerMenuInventorySkip(menuSkip);
@@ -170,7 +170,7 @@ class MenuSpellInventoryTest {
         var drop = mock(com.nisovin.magicspells.Subspell.class);
         when(drop.subcast(any(com.nisovin.magicspells.util.SpellData.class))).thenReturn(true);
         spell = mock(MenuSpell.class, call -> switch (call.getMethod().getName()) {
-            case "onInvClick", "applyOptionsToInventory" -> call.callRealMethod();
+            case "onInvClick", "onInvDrag", "applyOptionsToInventory" -> call.callRealMethod();
             case "initSubspell" -> drop;
             default -> RETURNS_DEFAULTS.answer(call);
         });
@@ -211,6 +211,43 @@ class MenuSpellInventoryTest {
             verify(drop).subcast(any(com.nisovin.magicspells.util.SpellData.class));
             util.verify(() -> Util.setInventoryTitle(player, "Visible title"));
         }
+    }
+
+    @Test
+    void clicksAndDragsInOtherWindowsNeverReadTheTitle() {
+        InventoryView chest = mock(InventoryView.class);
+        when(chest.getTopInventory()).thenReturn(mock(Inventory.class));
+        InventoryClickEvent click = mock(InventoryClickEvent.class);
+        when(click.getWhoClicked()).thenReturn(player);
+        when(click.getView()).thenReturn(chest);
+        InventoryDragEvent drag = mock(InventoryDragEvent.class);
+        when(drag.getView()).thenReturn(chest);
+        try (var util = mockStatic(Util.class)) {
+            spell.onInvClick(click);
+            spell.onInvDrag(drag);
+        }
+        verify(chest, never()).title();
+        verify(click, never()).setCancelled(anyBoolean());
+        verify(drag, never()).setCancelled(anyBoolean());
+    }
+
+    @Test
+    void dragsInTheMenuAreStillBlocked() {
+        when(createdView.title()).thenReturn(Component.text("menu"));
+        InventoryDragEvent drag = mock(InventoryDragEvent.class);
+        when(drag.getView()).thenReturn(createdView);
+        try (var util = mockStatic(Util.class)) {
+            util.when(() -> Util.getStringFromComponent(any())).thenReturn("menu");
+            spell.onInvDrag(drag);
+        }
+        verify(drag).setCancelled(true);
+    }
+
+    /** Opens a menu window the way the spell does, so its top inventory is known as a menu. */
+    private static void createMenuView(MenuSpell spell, Player player) throws Exception {
+        var create = MenuSpell.class.getDeclaredMethod("createMenuView", Player.class, int.class);
+        create.setAccessible(true);
+        create.invoke(spell, player, 54);
     }
 
     private static ConfigData<Boolean> constant(boolean value) {
