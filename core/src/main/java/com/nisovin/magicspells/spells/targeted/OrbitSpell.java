@@ -321,7 +321,7 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			Location loc = getLocation();
 
 			if (!isTransparent(loc.getBlock())) {
-				if (groundSpell != null) groundSpell.subcast(data.location(loc));
+				if (groundSpell != null) groundSpell.subcast(data.noTarget().location(loc));
 				if (stopOnHitGround) {
 					stop(true);
 					return;
@@ -360,7 +360,7 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 				}
 			}
 
-			if (orbitSpell != null) orbitSpell.subcast(data.location(loc));
+			if (orbitSpell != null) orbitSpell.subcast(data.noTarget().location(loc));
 
 			box.setCenter(loc);
 

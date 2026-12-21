@@ -316,7 +316,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 			if (hitSpell != null)
 				hitSpell.subcast(hitData);
 			if (entityLocationSpell != null)
-				entityLocationSpell.subcast(hitData.location(currentLocation));
+				entityLocationSpell.subcast(hitData.noTarget().location(currentLocation));
 
 			stop();
 			return;

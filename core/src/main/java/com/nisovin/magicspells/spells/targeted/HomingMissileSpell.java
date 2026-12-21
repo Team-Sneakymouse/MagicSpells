@@ -376,7 +376,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 
 				if (!result.check()) {
 					if (modifierSpell != null)
-						modifierSpell.subcast(data.location(currentLocation));
+						modifierSpell.subcast(data.noTarget().location(currentLocation));
 					if (stopOnModifierFail)
 						stop();
 					return;
@@ -385,7 +385,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 
 			if (maxDuration > 0 && startTime + maxDuration < System.currentTimeMillis()) {
 				if (hitAirAfterDuration && durationSpell != null)
-					durationSpell.subcast(data.location(currentLocation));
+					durationSpell.subcast(data.noTarget().location(currentLocation));
 				stop();
 				return;
 			}
@@ -466,13 +466,13 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 
 			if (stopOnHitGround && !BlockUtils.isPathable(currentLocation.getBlock())) {
 				if (hitGround && groundSpell != null)
-					groundSpell.subcast(data.location(currentLocation));
+					groundSpell.subcast(data.noTarget().location(currentLocation));
 				stop();
 				return;
 			}
 
 			if (hitAirDuring && airSpellInterval > 0 && counter % airSpellInterval == 0 && airSpell != null)
-				airSpell.subcast(data.location(currentLocation));
+				airSpell.subcast(data.noTarget().location(currentLocation));
 
 			if (intermediateSpecialEffects > 0)
 				playIntermediateEffectLocations(oldLocation, oldVelocity);
@@ -521,7 +521,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 					if (hitSpell != null)
 						hitSpell.subcast(data);
 					if (entityLocationSpell != null)
-						entityLocationSpell.subcast(data.location(currentLocation));
+						entityLocationSpell.subcast(data.noTarget().location(currentLocation));
 
 					playSpellEffects(EffectPosition.TARGET, target, data);
 					if (stopOnHitTarget)
@@ -529,6 +529,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 				} else {
 					redirect();
 					power = preImpact.getPower();
+					data = data.caster(caster).target(target).power(power);
 				}
 			}
 
