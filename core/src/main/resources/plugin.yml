@@ -13,6 +13,7 @@ softdepend:
     - Vault
     - ProtocolLib
     - WorldGuard
+    - SneakyPlots
     - Residence
     - PowerNBT
     - LibsDisguises
