@@ -506,10 +506,8 @@ public class MagicSpells extends JavaPlugin {
 		log("Loading spells...");
 		loadSpells(config, pm, permGrantChildren, permLearnChildren, permCastChildren, permTeachChildren);
 		log("...spells loaded: " + spells.size());
-		if (spells.isEmpty()) {
-			MagicSpells.error("No spells loaded!");
-			return;
-		}
+		// Carry on without spells: variables, magic items and /ms are used by other plugins too.
+		if (spells.isEmpty()) MagicSpells.error("No spells loaded!");
 
 		log("Finalizing perms...");
 		// Finalize spell permissions

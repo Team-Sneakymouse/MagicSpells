@@ -648,7 +648,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			if (entitySpell != null && !target.equals(caster))
 				entitySpell.subcast(hitData);
 			if (entityLocationSpell != null)
-				entityLocationSpell.subcast(hitData.location(currentLoc));
+				entityLocationSpell.subcast(hitData.noTarget().location(currentLoc));
 
 			if (spell != null)
 				spell.playEffects(EffectPosition.TARGET, currentLoc,

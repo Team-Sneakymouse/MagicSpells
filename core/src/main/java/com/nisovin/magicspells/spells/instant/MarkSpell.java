@@ -177,8 +177,9 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		try {
 			StringBuilder content = new StringBuilder();
 			for (Map.Entry<UUID, MagicLocation> stringMagicLocationEntry : marks.entrySet()) {
+				// An offline player has no entity; their mark must stay in the file.
 				Entity entity = Bukkit.getEntity(stringMagicLocationEntry.getKey());
-				if (!(entity instanceof Player)) continue;
+				if (entity != null && !(entity instanceof Player)) continue;
 				MagicLocation loc = stringMagicLocationEntry.getValue();
 				content.append(stringMagicLocationEntry.getKey().toString())
 					.append(String.valueOf(':'))

@@ -260,7 +260,7 @@ public class HomingProjectileSpell extends TargetedSpell
 			if (monitor.caster == null)
 				continue;
 			if (groundSpell != null)
-				groundSpell.subcast(monitor.data.location(projectile.getLocation()));
+				groundSpell.subcast(monitor.data.noTarget().location(projectile.getLocation()));
 			monitor.stop();
 		}
 
@@ -398,7 +398,7 @@ public class HomingProjectileSpell extends TargetedSpell
 
 				if (!result.check()) {
 					if (modifierSpell != null)
-						modifierSpell.subcast(data.location(currentLocation));
+						modifierSpell.subcast(data.noTarget().location(currentLocation));
 
 					if (stopOnModifierFail)
 						stop();
@@ -408,7 +408,7 @@ public class HomingProjectileSpell extends TargetedSpell
 
 			if (maxDuration > 0 && startTime + maxDuration < System.currentTimeMillis()) {
 				if (durationSpell != null)
-					durationSpell.subcast(data.location(currentLocation));
+					durationSpell.subcast(data.noTarget().location(currentLocation));
 				stop();
 				return;
 			}
@@ -431,7 +431,7 @@ public class HomingProjectileSpell extends TargetedSpell
 			currentLocation = projectile.getLocation();
 
 			if (counter % airSpellInterval == 0 && airSpell != null)
-				airSpell.subcast(data.location(currentLocation));
+				airSpell.subcast(data.noTarget().location(currentLocation));
 
 			if (intermediateSpecialEffects > 0)
 				playIntermediateEffectLocations(previousLocation, oldVelocity);

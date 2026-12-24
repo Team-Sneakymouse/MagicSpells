@@ -556,6 +556,9 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 	@EventHandler
 	public void onInvClick(InventoryClickEvent event) {
+		// Cheap check first: every menu spell sees every click, and reading the title is slow.
+		if (!isMenuInventory(event.getView().getTopInventory()))
+			return;
 		Player player = (Player) event.getWhoClicked();
 		if (!Util.getStringFromComponent(event.getView().title()).equals(internalName))
 			return;
@@ -892,6 +895,8 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 	@EventHandler
 	public void onInvDrag(InventoryDragEvent event) {
+		if (!isMenuInventory(event.getView().getTopInventory()))
+			return;
 		if (Util.getStringFromComponent(event.getView().title()).equals(internalName)) {
 			event.setCancelled(true);
 		}
